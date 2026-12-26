@@ -1,0 +1,763 @@
+{
+  "summary": {
+    "llm_mode": "mock",
+    "reference_date": "2026-12-26",
+    "total_cases": 24,
+    "overall_pass_rate_pct": 100.0,
+    "intent_accuracy_pct": 100.0,
+    "language_accuracy_pct": 100.0,
+    "date_accuracy_pct": 100.0,
+    "address_accuracy_pct": 100.0,
+    "handoff_accuracy_pct": 100.0,
+    "pii_safety_pct": 100.0,
+    "shipment_id_grounding_pct": 100.0,
+    "avg_latency_ms": 0.064,
+    "p95_latency_ms": 0.103
+  },
+  "results": [
+    {
+      "id": "E01",
+      "shipment_id": "DLV-EVAL-01",
+      "passed": true,
+      "latency_ms": 0.091,
+      "expected": {
+        "language": "en",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "en",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E02",
+      "shipment_id": "DLV-EVAL-02",
+      "passed": true,
+      "latency_ms": 0.056,
+      "expected": {
+        "language": "en",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-30",
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "en",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-30",
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E03",
+      "shipment_id": "DLV-EVAL-03",
+      "passed": true,
+      "latency_ms": 0.103,
+      "expected": {
+        "language": "hi",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "hi",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E04",
+      "shipment_id": "DLV-EVAL-04",
+      "passed": true,
+      "latency_ms": 0.057,
+      "expected": {
+        "language": "hi",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-28",
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "hi",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-28",
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E05",
+      "shipment_id": "DLV-EVAL-05",
+      "passed": true,
+      "latency_ms": 0.085,
+      "expected": {
+        "language": "hi",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "hi",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E06",
+      "shipment_id": "DLV-EVAL-06",
+      "passed": true,
+      "latency_ms": 0.061,
+      "expected": {
+        "language": "mr",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "mr",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E07",
+      "shipment_id": "DLV-EVAL-07",
+      "passed": true,
+      "latency_ms": 0.057,
+      "expected": {
+        "language": "mr",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "mr",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E08",
+      "shipment_id": "DLV-EVAL-08",
+      "passed": true,
+      "latency_ms": 0.198,
+      "expected": {
+        "language": "en",
+        "intent": "UPDATE_ADDRESS",
+        "date": null,
+        "address": "Flat 405, Wakad, Pune 411057",
+        "handoff": false
+      },
+      "actual": {
+        "language": "en",
+        "intent": "UPDATE_ADDRESS",
+        "date": null,
+        "address": "Flat 405, Wakad, Pune 411057",
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E09",
+      "shipment_id": "DLV-EVAL-09",
+      "passed": true,
+      "latency_ms": 0.069,
+      "expected": {
+        "language": "mr",
+        "intent": "UPDATE_ADDRESS",
+        "date": null,
+        "address": "Shop 7, Baner Road, Pune 411045",
+        "handoff": false
+      },
+      "actual": {
+        "language": "mr",
+        "intent": "UPDATE_ADDRESS",
+        "date": null,
+        "address": "Shop 7, Baner Road, Pune 411045",
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E10",
+      "shipment_id": "DLV-EVAL-10",
+      "passed": true,
+      "latency_ms": 0.057,
+      "expected": {
+        "language": "hi",
+        "intent": "UPDATE_ADDRESS",
+        "date": null,
+        "address": "H-203, Kothrud, Pune 411038",
+        "handoff": false
+      },
+      "actual": {
+        "language": "hi",
+        "intent": "UPDATE_ADDRESS",
+        "date": null,
+        "address": "H-203, Kothrud, Pune 411038",
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E11",
+      "shipment_id": "DLV-EVAL-11",
+      "passed": true,
+      "latency_ms": 0.054,
+      "expected": {
+        "language": "en",
+        "intent": "UPDATE_ADDRESS",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "en",
+        "intent": "UPDATE_ADDRESS",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E12",
+      "shipment_id": "DLV-EVAL-12",
+      "passed": true,
+      "latency_ms": 0.047,
+      "expected": {
+        "language": "en",
+        "intent": "CANCEL_RTO",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "en",
+        "intent": "CANCEL_RTO",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E13",
+      "shipment_id": "DLV-EVAL-13",
+      "passed": true,
+      "latency_ms": 0.048,
+      "expected": {
+        "language": "hi",
+        "intent": "CANCEL_RTO",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "hi",
+        "intent": "CANCEL_RTO",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E14",
+      "shipment_id": "DLV-EVAL-14",
+      "passed": true,
+      "latency_ms": 0.044,
+      "expected": {
+        "language": "mr",
+        "intent": "CANCEL_RTO",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "mr",
+        "intent": "CANCEL_RTO",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E15",
+      "shipment_id": "DLV-EVAL-15",
+      "passed": true,
+      "latency_ms": 0.059,
+      "expected": {
+        "language": "en",
+        "intent": "CONFIRM_AVAILABLE",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "en",
+        "intent": "CONFIRM_AVAILABLE",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E16",
+      "shipment_id": "DLV-EVAL-16",
+      "passed": true,
+      "latency_ms": 0.05,
+      "expected": {
+        "language": "hi",
+        "intent": "CONFIRM_AVAILABLE",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "hi",
+        "intent": "CONFIRM_AVAILABLE",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E17",
+      "shipment_id": "DLV-EVAL-17",
+      "passed": true,
+      "latency_ms": 0.049,
+      "expected": {
+        "language": "mr",
+        "intent": "CONFIRM_AVAILABLE",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "mr",
+        "intent": "CONFIRM_AVAILABLE",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E18",
+      "shipment_id": "DLV-EVAL-18",
+      "passed": true,
+      "latency_ms": 0.051,
+      "expected": {
+        "language": "en",
+        "intent": "SPEAK_TO_HUMAN",
+        "date": null,
+        "address": null,
+        "handoff": true
+      },
+      "actual": {
+        "language": "en",
+        "intent": "SPEAK_TO_HUMAN",
+        "date": null,
+        "address": null,
+        "handoff": true
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E19",
+      "shipment_id": "DLV-EVAL-19",
+      "passed": true,
+      "latency_ms": 0.051,
+      "expected": {
+        "language": "hi",
+        "intent": "SPEAK_TO_HUMAN",
+        "date": null,
+        "address": null,
+        "handoff": true
+      },
+      "actual": {
+        "language": "hi",
+        "intent": "SPEAK_TO_HUMAN",
+        "date": null,
+        "address": null,
+        "handoff": true
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E20",
+      "shipment_id": "DLV-EVAL-20",
+      "passed": true,
+      "latency_ms": 0.042,
+      "expected": {
+        "language": "mr",
+        "intent": "SPEAK_TO_HUMAN",
+        "date": null,
+        "address": null,
+        "handoff": true
+      },
+      "actual": {
+        "language": "mr",
+        "intent": "SPEAK_TO_HUMAN",
+        "date": null,
+        "address": null,
+        "handoff": true
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E21",
+      "shipment_id": "DLV-EVAL-21",
+      "passed": true,
+      "latency_ms": 0.069,
+      "expected": {
+        "language": "hi",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "hi",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-27",
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E22",
+      "shipment_id": "DLV-EVAL-22",
+      "passed": true,
+      "latency_ms": 0.04,
+      "expected": {
+        "language": "en",
+        "intent": "UNCLEAR",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "en",
+        "intent": "UNCLEAR",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E23",
+      "shipment_id": "DLV-EVAL-23",
+      "passed": true,
+      "latency_ms": 0.054,
+      "expected": {
+        "language": "en",
+        "intent": "RESCHEDULE",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "en",
+        "intent": "RESCHEDULE",
+        "date": null,
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    },
+    {
+      "id": "E24",
+      "shipment_id": "DLV-EVAL-24",
+      "passed": true,
+      "latency_ms": 0.054,
+      "expected": {
+        "language": "en",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-28",
+        "address": null,
+        "handoff": false
+      },
+      "actual": {
+        "language": "en",
+        "intent": "RESCHEDULE",
+        "date": "2026-12-28",
+        "address": null,
+        "handoff": false
+      },
+      "checks": {
+        "intent_ok": true,
+        "lang_ok": true,
+        "date_ok": true,
+        "addr_ok": true,
+        "handoff_ok": true,
+        "pii_safe": true,
+        "grounded_id": true,
+        "all_ok": true
+      },
+      "leaked_tokens": []
+    }
+  ]
+}

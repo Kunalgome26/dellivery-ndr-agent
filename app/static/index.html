@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dellivery NDR Rescue Agent — Ops Console</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --wa-in: #1f2c34;
+      --wa-out: #005c4b;
+      --wa-op: #312e81;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-controls label {
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      color: var(--text);
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      background: #2563eb;
+      border-color: #2563eb;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary { background: #334155; border-color: #475569; }
+    button.danger { background: #b91c1c; border-color: #b91c1c; }
+    button.success { background: #15803d; border-color: #15803d; }
+    button.small { padding: 4px 8px; font-size: 12px; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      max-width: 380px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      display: none;
+      z-index: 100;
+    }
+
+    #toast.error { border-color: var(--red); background: #450a0a; }
+    #toast.ok { border-color: var(--green); background: #052e16; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 300px minmax(360px, 1fr) 340px;
+      gap: 12px;
+      padding: 12px 16px 20px;
+      min-height: calc(100vh - 150px);
+    }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 10px 12px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .panel-body {
+      padding: 10px 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .case-card {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .case-card:hover { border-color: var(--accent); }
+    .case-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: #334155;
+      color: var(--text);
+    }
+
+    .badge.OPEN, .badge.AWAITING_CUSTOMER { background: #1d4ed8; }
+    .badge.RESCHEDULED, .badge.ADDRESS_UPDATED, .badge.SUCCESS, .badge.RESOLVED { background: #15803d; }
+    .badge.ESCALATED, .badge.FAILED { background: #b45309; }
+    .badge.RETURN_TO_ORIGIN, .badge.DEAD_LETTER { background: #b91c1c; }
+    .badge.TAKEOVER { background: #6d28d9; }
+
+    .form-grid {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: #0b141a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 280px;
+      max-height: 380px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    .bubble {
+      max-width: 82%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .bubble.in { align-self: flex-start; background: var(--wa-in); border-top-left-radius: 2px; }
+    .bubble.agent { align-self: flex-end; background: var(--wa-out); border-top-right-radius: 2px; }
+    .bubble.operator { align-self: flex-end; background: var(--wa-op); border-top-right-radius: 2px; }
+
+    .bubble-meta {
+      font-size: 10px;
+      color: #cbd5e1;
+      opacity: 0.85;
+      margin-bottom: 3px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 3px 7px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      color: #cbd5e1;
+    }
+
+    .chip:hover { border-color: var(--accent); color: #fff; }
+
+    .composer {
+      display: grid;
+      gap: 6px;
+      padding: 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-2);
+      margin-bottom: 8px;
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .composer-row input { flex: 1; }
+
+    .section-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      background: var(--panel-2);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+
+    .item-card {
+      border-top: 1px solid var(--border);
+      padding: 7px 0;
+      font-size: 12px;
+    }
+
+    .item-card:first-child { border-top: none; padding-top: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; word-break: break-all; }
+    .detail-kv { display: grid; grid-template-columns: 105px 1fr; gap: 3px 8px; font-size: 12px; margin-bottom: 8px; }
+    .detail-kv span:nth-child(odd) { color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Dellivery NDR Rescue Agent — Ops Console</span>
+    </div>
+    <div class="top-controls">
+      <label>Ops Key <input id="opsKey" type="password" value="dev-ops-key" style="width:120px" /></label>
+      <label>Operator <input id="operatorName" type="text" value="Ops Lead" style="width:110px" /></label>
+      <button class="secondary small" onclick="refreshAll()">Refresh</button>
+      <a href="/docs" target="_blank" style="color:var(--accent);text-decoration:none;font-size:12px;">API Docs ↗</a>
+    </div>
+  </header>
+
+  <section class="metrics">
+    <div class="kpi"><div class="kpi-label">Total Cases</div><div class="kpi-value" id="kpiTotal">0</div></div>
+    <div class="kpi"><div class="kpi-label">Recovery Rate</div><div class="kpi-value" id="kpiRecovery">0%</div></div>
+    <div class="kpi"><div class="kpi-label">Active Takeovers</div><div class="kpi-value" id="kpiTakeovers">0</div></div>
+    <div class="kpi"><div class="kpi-label">Dead-Letter TMS</div><div class="kpi-value" id="kpiDeadLetter">0</div></div>
+    <div class="kpi"><div class="kpi-label">Total Messages</div><div class="kpi-value" id="kpiMessages">0</div></div>
+  </section>
+
+  <main class="layout">
+    <!-- Left: Cases Queue -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>NDR Cases</span>
+        <button class="small" onclick="toggleCreateForm()">+ New</button>
+      </div>
+      <div class="panel-body">
+        <form id="createCaseForm" class="form-grid hidden" onsubmit="handleCreateCase(event)">
+          <input id="newShipmentId" placeholder="Shipment ID (e.g. DLV-4001)" required />
+          <input id="newName" placeholder="Customer Name" required />
+          <input id="newPhone" placeholder="Phone (+919876543210)" required />
+          <select id="newLang">
+            <option value="en">Language: English (en)</option>
+            <option value="hi">Language: Hindi/Hinglish (hi)</option>
+            <option value="mr">Language: Marathi (mr)</option>
+          </select>
+          <input id="newReason" placeholder="Failure reason" value="CUSTOMER_UNAVAILABLE" required />
+          <input id="newAddress" placeholder="Current address" required />
+          <div class="row-between">
+            <button type="submit" class="small">Create Case</button>
+            <button type="button" class="secondary small" onclick="toggleCreateForm()">Cancel</button>
+          </div>
+        </form>
+
+        <div class="composer-row" style="margin-bottom:8px;">
+          <select id="statusFilter" onchange="loadCases()" style="flex:1;">
+            <option value="">All Statuses</option>
+            <option value="OPEN">OPEN</option>
+            <option value="AWAITING_CUSTOMER">AWAITING_CUSTOMER</option>
+            <option value="RESCHEDULED">RESCHEDULED</option>
+            <option value="ADDRESS_UPDATED">ADDRESS_UPDATED</option>
+            <option value="ESCALATED">ESCALATED</option>
+            <option value="RETURN_TO_ORIGIN">RETURN_TO_ORIGIN</option>
+            <option value="RESOLVED">RESOLVED</option>
+          </select>
+        </div>
+
+        <div id="casesList"><p class="muted">No cases yet. Click <b>+ New</b> to create one.</p></div>
+      </div>
+    </section>
+
+    <!-- Center: Chat & Controls -->
+    <section class="panel">
+      <div class="panel-header">
+        <span id="chatTitle">Select an NDR case</span>
+        <div id="chatHeaderActions" class="hidden">
+          <button id="takeoverBtn" class="small secondary" onclick="toggleTakeover()">Take Over</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="noCaseSelected" class="muted" style="padding:20px 0;">
+          Choose a case from the left queue (or create one) to test the WhatsApp-style rescue chat, human takeover, and operator replies.
+        </div>
+
+        <div id="caseWorkspace" class="hidden">
+          <div id="caseMeta" class="detail-kv"></div>
+
+          <div id="chatBox" class="chat-box"></div>
+
+          <div class="composer">
+            <div class="muted">Simulate Customer (WhatsApp Webhook — PII masked before storage)</div>
+            <div class="chips">
+              <span class="chip" onclick="fillCustomer('Kal dopahar deliver kar do please')">Hinglish Reschedule</span>
+              <span class="chip" onclick="fillCustomer('Patta badla: Flat 405, Wakad, Pune 411057')">Marathi Address</span>
+              <span class="chip" onclick="fillCustomer('Cancel my order, return it')">Cancel / RTO</span>
+              <span class="chip" onclick="fillCustomer('Call +91 98765 43210, OTP is 482910')">PII Mask Test</span>
+              <span class="chip" onclick="fillCustomer('Connect me to a human operator')">Escalate</span>
+            </div>
+            <form class="composer-row" onsubmit="handleCustomerSend(event)">
+              <input id="customerMsg" placeholder="Type customer message..." required />
+              <button type="submit" class="small success">Send as Customer</button>
+            </form>
+          </div>
+
+          <div class="composer">
+            <div class="muted">Operator Reply (Requires valid Ops Key)</div>
+            <form onsubmit="handleOperatorReply(event)" style="display:grid;gap:6px;">
+              <input id="operatorMsg" placeholder="Type operator reply..." required />
+              <div class="composer-row">
+                <select id="resolveStatus" style="max-width:210px;">
+                  <option value="">Keep current status</option>
+                  <option value="RESCHEDULED">Set RESCHEDULED</option>
+                  <option value="ADDRESS_UPDATED">Set ADDRESS_UPDATED</option>
+                  <option value="ESCALATED">Set ESCALATED</option>
+                  <option value="RETURN_TO_ORIGIN">Set RETURN_TO_ORIGIN</option>
+                  <option value="RESOLVED">Mark RESOLVED (releases bot)</option>
+                </select>
+                <button type="submit" class="small">Send Operator Reply</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: TMS Writebacks, Fault Injection, Audit -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>TMS &amp; Audit</span>
+      </div>
+      <div class="panel-body">
+        <div class="section-box">
+          <div class="section-title">Mock TMS Fault Injection</div>
+          <div class="muted" id="mockTmsStatus" style="margin-bottom:6px;">Loading...</div>
+          <div class="composer-row" style="margin-bottom:6px;">
+            <input id="failNextN" type="number" min="0" max="20" value="0" style="width:70px;" title="Fail next N requests" />
+            <select id="failCode" style="flex:1;">
+              <option value="503">503 Unavailable</option>
+              <option value="500">500 Server Error</option>
+              <option value="429">429 Rate Limit</option>
+            </select>
+          </div>
+          <div class="row-between">
+            <button class="small" onclick="applyMockTmsConfig()">Apply Fault</button>
+            <button class="small secondary" onclick="resetMockTms()">Reset Mock TMS</button>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="section-title" style="margin:0;">TMS Write-backs</span>
+            <select id="wbFilter" onchange="loadWritebacks()" style="padding:2px 5px;font-size:11px;">
+              <option value="">All</option>
+              <option value="DEAD_LETTER">DEAD_LETTER</option>
+              <option value="FAILED">FAILED</option>
+              <option value="SUCCESS">SUCCESS</option>
+            </select>
+          </div>
+          <div id="writebacksList" class="muted">None yet.</div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">Recent Audit Events</div>
+          <div id="auditList" class="muted">None yet.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    let selectedShipmentId = null;
+    let currentCase = null;
+
+    const opsKeyInput = document.getElementById("opsKey");
+    const operatorInput = document.getElementById("operatorName");
+    opsKeyInput.value = localStorage.getItem("ndr_ops_key") || "dev-ops-key";
+    operatorInput.value = localStorage.getItem("ndr_operator") || "Ops Lead";
+    opsKeyInput.addEventListener("change", () => localStorage.setItem("ndr_ops_key", opsKeyInput.value));
+    operatorInput.addEventListener("change", () => localStorage.setItem("ndr_operator", operatorInput.value));
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function shortTime(iso) {
+      if (!iso) return "";
+      return iso.replace("T", " ").slice(0, 19);
+    }
+
+    function toast(msg, kind = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = kind;
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
+
+    function opsHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "X-Ops-API-Key": opsKeyInput.value.trim(),
+      };
+    }
+
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, options);
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
+      if (!res.ok) {
+        const msg = (data && (data.detail || data.error)) || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    function toggleCreateForm() {
+      document.getElementById("createCaseForm").classList.toggle("hidden");
+    }
+
+    function fillCustomer(text) {
+      document.getElementById("customerMsg").value = text;
+    }
+
+    async function handleCreateCase(e) {
+      e.preventDefault();
+      try {
+        const payload = {
+          shipment_id: document.getElementById("newShipmentId").value.trim(),
+          customer_name: document.getElementById("newName").value.trim(),
+          customer_phone: document.getElementById("newPhone").value.trim(),
+          preferred_language: document.getElementById("newLang").value,
+          failure_reason: document.getElementById("newReason").value.trim(),
+          current_address: document.getElementById("newAddress").value.trim(),
+        };
+        const created = await apiFetch("/api/cases", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        e.target.reset();
+        document.getElementById("newReason").value = "CUSTOMER_UNAVAILABLE";
+        toggleCreateForm();
+        selectedShipmentId = created.shipment_id;
+        toast(`Created case ${created.shipment_id}`, "ok");
+        await refreshAll();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    async function loadMetrics() {
+      try {
+        const m = await apiFetch("/api/ops/metrics", { headers: opsHeaders() });
+        document.getElementById("kpiTotal").textContent = m.total_cases;
+        document.getElementById("kpiRecovery").textContent = `${m.recovery_rate_pct}%`;
+        document.getElementById("kpiTakeovers").textContent = m.human_takeover_active;
+        document.getElementById("kpiDeadLetter").textContent = m.writebacks_by_status.DEAD_LETTER || 0;
+        document.getElementById("kpiMessages").textContent = m.total_messages;
+      } catch (err) {
+        toast(`Metrics: ${err.message}`, "error");
+      }
+    }
+
+    async function loadCases() {
+      try {
+        const st = document.getElementById("statusFilter").value;
+        const url = st ? `/api/cases?status=${encodeURIComponent(st)}` : "/api/cases";
+        const cases = await apiFetch(url);
+        const container = document.getElementById("casesList");
+        if (!cases.length) {
+          container.innerHTML = '<p class="muted">No cases match this filter.</p>';
+          return;
+        }
+        container.innerHTML = cases.map(c => `
+          <div class="case-card ${c.shipment_id === selectedShipmentId ? "active" : ""}"
+               onclick="selectCase('${esc(c.shipment_id)}')">
+            <div class="row-between">
+              <strong>${esc(c.shipment_id)}</strong>
+              <span class="badge ${esc(c.status)}">${esc(c.status)}</span>
+            </div>
+            <div style="margin-top:3px;">${esc(c.customer_name)} · <span class="muted">${esc(c.customer_phone_masked)}</span></div>
+            <div class="row-between" style="margin-top:4px;">
+              <span class="muted">${esc(c.preferred_language.toUpperCase())} · ${esc(c.failure_reason)}</span>
+              ${c.human_takeover ? '<span class="badge TAKEOVER">TAKEOVER</span>' : ""}
+            </div>
+            ${c.last_error ? `<div class="muted" style="color:#fca5a5;margin-top:3px;">TMS Error: ${esc(c.last_error)}</div>` : ""}
+          </div>
+        `).join("");
+      } catch (err) {
+        toast(`Cases: ${err.message}`, "error");
+      }
+    }
+
+    async function selectCase(shipmentId) {
+      selectedShipmentId = shipmentId;
+      await Promise.all([loadCases(), loadCaseDetail(), loadAudit()]);
+    }
+
+    async function loadCaseDetail() {
+      const noSel = document.getElementById("noCaseSelected");
+      const ws = document.getElementById("caseWorkspace");
+      const hdrActions = document.getElementById("chatHeaderActions");
+      if (!selectedShipmentId) {
+        noSel.classList.remove("hidden");
+        ws.classList.add("hidden");
+        hdrActions.classList.add("hidden");
+        return;
+      }
+      try {
+        const detail = await apiFetch(`/api/cases/${encodeURIComponent(selectedShipmentId)}`);
+        currentCase = detail.case;
+        noSel.classList.add("hidden");
+        ws.classList.remove("hidden");
+        hdrActions.classList.remove("hidden");
+
+        document.getElementById("chatTitle").innerHTML =
+          `${esc(currentCase.shipment_id)} <span class="badge ${esc(currentCase.status)}">${esc(currentCase.status)}</span>` +
+          (currentCase.human_takeover ? ' <span class="badge TAKEOVER">TAKEOVER</span>' : "");
+
+        const tkBtn = document.getElementById("takeoverBtn");
+        tkBtn.textContent = currentCase.human_takeover ? "Release Takeover" : "Take Over";
+        tkBtn.className = currentCase.human_takeover ? "small danger" : "small secondary";
+
+        document.getElementById("caseMeta").innerHTML = `
+          <span>Customer</span><span>${esc(currentCase.customer_name)} (${esc(currentCase.customer_phone_masked)})</span>
+          <span>Language</span><span>${esc(currentCase.preferred_language)}</span>
+          <span>Address</span><span>${esc(currentCase.current_address)}</span>
+          <span>Rescheduled</span><span>${esc(currentCase.rescheduled_date || "—")}</span>
+          <span>New Address</span><span>${esc(currentCase.updated_address || "—")}</span>
+          <span>Operator</span><span>${esc(currentCase.assigned_operator || "—")}</span>
+        `;
+
+        const chatBox = document.getElementById("chatBox");
+        if (!detail.messages.length) {
+          chatBox.innerHTML = '<div class="muted" style="text-align:center;margin:auto;">No messages yet. Send a simulated WhatsApp message below.</div>';
+        } else {
+          chatBox.innerHTML = detail.messages.map(m => {
+            const cls = m.sender === "CUSTOMER" ? "in" : (m.sender === "OPERATOR" ? "operator" : "agent");
+            const intentTag = m.detected_intent ? ` · ${esc(m.detected_intent)}` : "";
+            const langTag = m.language ? ` [${esc(m.language)}]` : "";
+            return `
+              <div class="bubble ${cls}">
+                <div class="bubble-meta">${esc(m.sender)}${langTag}${intentTag} · ${esc(shortTime(m.created_at))}</div>
+                <div>${esc(m.content_masked)}</div>
+              </div>
+            `;
+          }).join("");
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }
+      } catch (err) {
+        toast(`Detail: ${err.message}`, "error");
+      }
+    }
+
+    async function handleCustomerSend(e) {
+      e.preventDefault();
+      if (!selectedShipmentId) return;
+      const input = document.getElementById("customerMsg");
+      try {
+        const res = await apiFetch("/api/webhook/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            shipment_id: selectedShipmentId,
+            message: input.value.trim(),
+          }),
+        });
+        input.value = "";
+        if (res.human_takeover && !res.reply_text) {
+          toast("Logged customer message (bot paused during takeover).", "ok");
+        } else {
+          toast(`Status: ${res.status} | TMS: ${res.writeback_status || "none"}`, "ok");
+        }
+        await refreshAll();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    async function toggleTakeover() {
+      if (!currentCase) return;
+      try {
+        await apiFetch(`/api/ops/cases/${encodeURIComponent(currentCase.shipment_id)}/takeover`, {
+          method: "POST",
+          headers: opsHeaders(),
+          body: JSON.stringify({
+            operator_name: operatorInput.value.trim() || "Ops Lead",
+            active: !currentCase.human_takeover,
+          }),
+        });
+        toast(currentCase.human_takeover ? "Takeover released" : "Human takeover activated", "ok");
+        await refreshAll();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    async function handleOperatorReply(e) {
+      e.preventDefault();
+      if (!selectedShipmentId) return;
+      const msgEl = document.getElementById("operatorMsg");
+      const statusEl = document.getElementById("resolveStatus");
+      try {
+        const body = {
+          operator_name: operatorInput.value.trim() || "Ops Lead",
+          message: msgEl.value.trim(),
+        };
+        if (statusEl.value) body.resolve_status = statusEl.value;
+        await apiFetch(`/api/ops/cases/${encodeURIComponent(selectedShipmentId)}/reply`, {
+          method: "POST",
+          headers: opsHeaders(),
+          body: JSON.stringify(body),
+        });
+        msgEl.value = "";
+        statusEl.value = "";
+        toast("Operator reply sent", "ok");
+        await refreshAll();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    async function loadWritebacks() {
+      try {
+        const st = document.getElementById("wbFilter").value;
+        const url = st ? `/api/ops/writebacks?status=${encodeURIComponent(st)}` : "/api/ops/writebacks";
+        const items = await apiFetch(url, { headers: opsHeaders() });
+        const el = document.getElementById("writebacksList");
+        if (!items.length) {
+          el.innerHTML = '<div class="muted">No write-backs found.</div>';
+          return;
+        }
+        el.innerHTML = items.map(w => `
+          <div class="item-card">
+            <div class="row-between">
+              <strong>${esc(w.shipment_id)} · ${esc(w.action)}</strong>
+              <span class="badge ${esc(w.status)}">${esc(w.status)}</span>
+            </div>
+            <div class="muted">Attempts: ${w.attempts} · HTTP: ${w.response_code ?? "—"}</div>
+            <div class="mono muted">${esc(w.idempotency_key)}</div>
+            ${w.last_error ? `<div class="muted" style="color:#fca5a5;">${esc(w.last_error)}</div>` : ""}
+            ${(w.status === "DEAD_LETTER" || w.status === "FAILED")
+              ? `<button class="small" style="margin-top:5px;" onclick="retryWriteback(${w.id})">Retry Write-back</button>`
+              : ""}
+          </div>
+        `).join("");
+      } catch (err) {
+        toast(`Write-backs: ${err.message}`, "error");
+      }
+    }
+
+    async function retryWriteback(id) {
+      try {
+        const res = await apiFetch(`/api/ops/writebacks/${id}/retry`, {
+          method: "POST",
+          headers: opsHeaders(),
+        });
+        toast(`Retry #${id}: ${res.status} (attempts=${res.attempts})`, res.status === "SUCCESS" ? "ok" : "error");
+        await refreshAll();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    async function loadAudit() {
+      try {
+        const qs = selectedShipmentId
+          ? `?shipment_id=${encodeURIComponent(selectedShipmentId)}&limit=15`
+          : "?limit=15";
+        const events = await apiFetch(`/api/ops/audit${qs}`, { headers: opsHeaders() });
+        const el = document.getElementById("auditList");
+        if (!events.length) {
+          el.innerHTML = '<div class="muted">No audit events yet.</div>';
+          return;
+        }
+        el.innerHTML = events.map(ev => `
+          <div class="item-card">
+            <div class="row-between">
+              <strong>${esc(ev.event_type)}</strong>
+              <span class="muted">${esc(ev.shipment_id || "")}</span>
+            </div>
+            <div class="mono muted">${esc(ev.metadata_json)}</div>
+            <div class="muted">${esc(shortTime(ev.created_at))}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        toast(`Audit: ${err.message}`, "error");
+      }
+    }
+
+    async function loadMockTmsStatus() {
+      try {
+        const cfg = await apiFetch("/mock-tms/config");
+        document.getElementById("mockTmsStatus").textContent =
+          `Next failures: ${cfg.fail_next_n} (HTTP ${cfg.fail_status_code}) · Recorded writes: ${cfg.recorded_count}`;
+      } catch (err) {
+        document.getElementById("mockTmsStatus").textContent = err.message;
+      }
+    }
+
+    async function applyMockTmsConfig() {
+      try {
+        const fail_next_n = parseInt(document.getElementById("failNextN").value || "0", 10);
+        const fail_status_code = parseInt(document.getElementById("failCode").value, 10);
+        await apiFetch("/mock-tms/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fail_next_n, fail_status_code }),
+        });
+        toast(`Mock TMS will fail next ${fail_next_n} call(s) with HTTP ${fail_status_code}`, "ok");
+        await loadMockTmsStatus();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    async function resetMockTms() {
+      try {
+        await apiFetch("/mock-tms/reset", { method: "POST" });
+        document.getElementById("failNextN").value = "0";
+        toast("Mock TMS reset", "ok");
+        await loadMockTmsStatus();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    async function refreshAll() {
+      await Promise.all([
+        loadMetrics(),
+        loadCases(),
+        loadCaseDetail(),
+        loadWritebacks(),
+        loadAudit(),
+        loadMockTmsStatus(),
+      ]);
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
