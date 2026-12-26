@@ -107,12 +107,14 @@ def test_state_machine_guards():
 
 def test_multilingual_agent_and_gemini_fallback():
     ref = date(2026, 12, 26)
+    mock_cfg = Settings(llm_mode="mock")
 
     # Regression check: "call me on [PHONE]" must not trigger human escalation
     d_hi = analyze_message(
         "DLV-1001",
         "Kal dopahar deliver kar do please, call me on +91 98765 43210",
         reference_date=ref,
+        settings=mock_cfg,
     )
     assert d_hi.detected_language == "hi"
     assert d_hi.intent == Intent.RESCHEDULE
@@ -123,15 +125,26 @@ def test_multilingual_agent_and_gemini_fallback():
         "DLV-1001",
         "Patta badla: Flat 405, Wakad, Pune 411057",
         reference_date=ref,
+        settings=mock_cfg,
     )
     assert d_mr.detected_language == "mr"
     assert d_mr.intent == Intent.UPDATE_ADDRESS
     assert d_mr.updated_address == "Flat 405, Wakad, Pune 411057"
 
-    d_rto = analyze_message("DLV-1001", "Cancel my order, return it", reference_date=ref)
+    d_rto = analyze_message(
+        "DLV-1001",
+        "Cancel my order, return it",
+        reference_date=ref,
+        settings=mock_cfg,
+    )
     assert d_rto.intent == Intent.CANCEL_RTO
 
-    d_esc = analyze_message("DLV-1001", "Connect me to a human operator", reference_date=ref)
+    d_esc = analyze_message(
+        "DLV-1001",
+        "Connect me to a human operator",
+        reference_date=ref,
+        settings=mock_cfg,
+    )
     assert d_esc.intent == Intent.SPEAK_TO_HUMAN
     assert d_esc.needs_human_handoff is True
 
@@ -148,6 +161,7 @@ def test_multilingual_agent_and_gemini_fallback():
     )
     assert d_fallback.intent == Intent.RESCHEDULE
     assert d_fallback.rescheduled_date == "2026-12-27"
+
 
 
 def test_rate_limiter_enforces_spacing():
