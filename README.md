@@ -4,7 +4,6 @@ Multilingual WhatsApp-style Non-Delivery Report (NDR) rescue agent with PII mask
 
 ## Features
 - **Multilingual rescue agent (`en`, `hi`/Hinglish, `mr`/Marathi):** Handles both Romanized and Devanagari messages using deterministic `mock` mode or structured `gemini` output (`gemini-3.5-flash-lite` via `google-genai`) with automatic fallback.
-
 - **PII protection:** Masks phone numbers, emails, OTPs, cards, Aadhaar, and PAN before persistence and before LLM calls; stores only masked and hashed phone numbers.
 - **State machine guards:** Validates case transitions (`OPEN`, `AWAITING_CUSTOMER`, `RESCHEDULED`, `ADDRESS_UPDATED`, `RETURN_TO_ORIGIN`, `ESCALATED`, `RESOLVED`) and keeps incomplete requests in `AWAITING_CUSTOMER`.
 - **Resilient TMS write-backs:** `Idempotency-Key` deduplication, per-second rate limiting, `Retry-After` handling for `429`, exponential backoff retries, `DEAD_LETTER` persistence, and manual retry replay.
@@ -50,6 +49,10 @@ dellivery-ndr-agent/
 
 # 2. Install dependencies
 python -m pip install -r requirements.txt
+
+# Copy environment template (leave LLM_MODE=mock for offline mode)
+Copy-Item .env.example .env
+
 
 # 3. Run the FastAPI server + Ops Console
 python -m uvicorn app.main:app --reload
@@ -120,3 +123,29 @@ Eval runs print per-case checks and latency metrics (`avg_latency_ms`, `p95_late
 2. Click **Hinglish Reschedule** and **PII Mask Test** to verify Hindi/Hinglish date extraction, masked chat storage, and a `SUCCESS` TMS write-back.
 3. Set **Mock TMS Fault Injection** to `5` failures (`503`), create a second case, and trigger a reschedule to see it land in `DEAD_LETTER`; reset Mock TMS and click **Retry Write-back**.
 4. Click **Escalate** (or **Take Over**), send another customer message to show bot silence, then reply as operator and mark `RESOLVED`.
+
+## Test Credentials & Demo Access
+- **Customer chat:** No login required (the **Simulate Customer** bar in the Ops Console sends requests to `POST /api/webhook/chat` to stand in for incoming WhatsApp webhooks).
+- **Ops Console & `/api/ops/*` APIs:** Header `X-Ops-API-Key: dev-ops-key` (or the `OPS_API_KEY` configured in your deployment environment).
+- **Operator name:** Any display label in the top-right **Operator** field (default: `Ops Lead`).
+- **Live docs:** `GET /docs` (Swagger UI) and `GET /health` (active `llm_mode` and status).
+
+## Feature Status
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| NDR case CRUD & phone hashing/masking | Complete | `POST/GET /api/cases`, salted SHA-256 hash check (`403` on mismatch). |
+| Multilingual rescue agent (`en`, `hi`, `mr`) | Complete | `gemini-3.5-flash-lite` structured output with deterministic `mock` fallback. |
+| PII/OTP scrubbing (customer & operator) | Complete | Redacts phone, email, OTP, card, PAN, and 12-digit IDs before DB writes and LLM calls. |
+| Deterministic state machine & `409` guards | Complete | Blocks missing-slot TMS writes and post-`RESOLVED` customer replies. |
+| Rate-limited, idempotent TMS write-backs | Complete | `Idempotency-Key` dedup, `429` `Retry-After`, exponential backoff, `DEAD_LETTER` + manual retry. |
+| Ops Console, human takeover & audit log | Complete | Live KPIs, bot silence during takeover, operator replies, Mock TMS fault injector. |
+| WhatsApp Business API & live TMS | Simulated | Local webhook simulator and built-in Mock TMS used for safe end-to-end testing. |
+| Known minor polish items | Open | `422` toast prints `[object Object]`; `Take Over` stays clickable on `RESOLVED` cases (clears displayed `Operator`); chat confirmation copy does not wait for TMS `200` on `DEAD_LETTER`. |
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/discovery_note.md](docs/discovery_note.md) for the diagram, data model, trade-offs, and production hardening plan.
+
+## AI Usage Log
+- **Development assistance (Gemini):** Used for FDE architecture planning, drafting FastAPI/service modules, designing the multilingual eval harness and Ops Console UI layout, drafting `ARCHITECTURE.md` / README submission checklists, and walking through live browser QA and failure-injection checks.
+- **Runtime AI:** Uses `gemini-3.5-flash-lite` via `google-genai` for structured `AgentDecision` classification and customer replies, with an automatic deterministic `mock` fallback.
+- **Human review & verification:** Verified locally via `pytest tests/ -v` (`10/10` passing), `evals/run_evals.py --mode gemini` (`23/24`, `95.83%`), git history/secret audits, and live browser testing across `DLV-4001` (escalation, bot silence, operator masking, `RESOLVED` guard) and `DLV-4002` (`503` auto-retry, idempotency dedup, `DEAD_LETTER` capture, manual replay). Identified the three open UI/copy polish items listed above during manual walkthrough.
